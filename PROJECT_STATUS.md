@@ -1,5 +1,10 @@
 # Current handoff
 
+## Client Portal domain (2026-12-05)
+
+- `tracker.cutbynacho.com` serves Film Progress with active HTTPS. Main navigation and privacy-page portal links use the custom domain. Supabase default and exact allowed callback are `https://tracker.cutbynacho.com/client-portal`; the existing platform callback is retained for compatibility. No client assignments or project passwords changed.
+- Domain and portal HTML checks passed; full Google account sign-in was not performed for this domain change.
+
 ## Verified baseline
 
 - Editorial, bilingual portfolio with Social and Commercial galleries. Both galleries have lime hover/focus frames and independent role dropdowns (Social excludes assisting; Commercial excludes shooting); both galleries use justified rows with natural media proportions and aligned outer edges. Show more/less reveals complete rows instead of clipping their height. Portrait, custom pointer and Portfolio / 2026 label are removed from the displayed page.
