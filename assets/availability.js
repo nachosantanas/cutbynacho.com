@@ -28,7 +28,9 @@ export async function loadAvailability() {
 }
 export function statusFor(data, date) {
   // Later ranges override earlier ones, allowing a pencil to become a booking.
-  let status = 'enquire';
+  const weekday=dateValue(date).getUTCDay();
+  const weekendDefault=data.updated_at&&date>='2026-12-12'&&(weekday===0||weekday===6);
+  let status = weekendDefault?'available':'enquire';
   data.ranges.forEach(range => { if (range.start <= date && date <= range.end) status = range.status; });
   return status;
 }
@@ -78,8 +80,8 @@ function renderAvailabilityOverview(root,groups,lang,copy){
   }
 }
 const COPY = {
-  en:{available:'Available',pencilled:'Pencilled',booked:'Booked',unavailable:'Unavailable',enquire:'Enquire',short:{available:'Free',pencilled:'Pencil',booked:'Booked',unavailable:'Unavailable',enquire:'Ask'},previous:'Previous month',next:'Next month',select:'Select dates to include in your enquiry.',selected:'Selected dates',clear:'Clear selection',email:'Enquire about these dates ↗',empty:'Select one or more dates',updated:'Last updated',unpublished:'Availability has not yet been published. Please enquire about your dates.',failed:'Availability could not be loaded. Please email to confirm your dates.',period:'Next 8 weeks · London dates',weekend:'Weekend rates: Saturdays 1.5× and Sundays 2× the standard day rate. Include your dates and budget when you enquire.',note:'Availability is indicative. Dates are confirmed after discussing scope and budget.',weekdays:['Mon','Tue','Wed','Thu','Fri','Sat','Sun']},
-  es:{available:'Disponible',pencilled:'En opción',booked:'Reservado',unavailable:'No disponible',enquire:'Consultar',short:{available:'Libre',pencilled:'Opción',booked:'Ocup.',unavailable:'No disp.',enquire:'Pedir'},previous:'Mes anterior',next:'Mes siguiente',select:'Selecciona las fechas que quieres incluir en tu consulta.',selected:'Fechas seleccionadas',clear:'Borrar selección',email:'Consultar estas fechas ↗',empty:'Selecciona una o varias fechas',updated:'Última actualización',unpublished:'La disponibilidad aún no está publicada. Consulta tus fechas.',failed:'No se pudo cargar la disponibilidad. Confirma tus fechas por email.',period:'Próximas 8 semanas · Fechas de Londres',weekend:'Tarifas de fin de semana: sábados 1,5× y domingos 2× la tarifa diaria habitual. Indica las fechas y el presupuesto al consultar.',note:'Disponibilidad orientativa. Las fechas se confirman tras acordar el alcance y el presupuesto.',weekdays:['Lun','Mar','Mié','Jue','Vie','Sáb','Dom']}
+  en:{available:'Available',pencilled:'Pencilled',booked:'Booked',unavailable:'Unavailable',enquire:'Enquire',short:{available:'Free',pencilled:'Pencil',booked:'Booked',unavailable:'Unavailable',enquire:'Ask'},previous:'Previous month',next:'Next month',select:'Select dates to include in your enquiry.',selected:'Selected dates',clear:'Clear selection',email:'Enquire about these dates ↗',empty:'Select one or more dates',updated:'Last updated',unpublished:'Availability has not yet been published. Please enquire about your dates.',failed:'Availability could not be loaded. Please email to confirm your dates.',period:'Next 8 weeks · London dates',weekend:'Weekend rates: Saturdays 1× and Sundays 2× the standard day rate. Include your dates and budget when you enquire.',note:'Availability is indicative. Dates are confirmed after discussing scope and budget.',weekdays:['Mon','Tue','Wed','Thu','Fri','Sat','Sun']},
+  es:{available:'Disponible',pencilled:'En opción',booked:'Reservado',unavailable:'No disponible',enquire:'Consultar',short:{available:'Libre',pencilled:'Opción',booked:'Ocup.',unavailable:'No disp.',enquire:'Pedir'},previous:'Mes anterior',next:'Mes siguiente',select:'Selecciona las fechas que quieres incluir en tu consulta.',selected:'Fechas seleccionadas',clear:'Borrar selección',email:'Consultar estas fechas ↗',empty:'Selecciona una o varias fechas',updated:'Última actualización',unpublished:'La disponibilidad aún no está publicada. Consulta tus fechas.',failed:'No se pudo cargar la disponibilidad. Confirma tus fechas por email.',period:'Próximas 8 semanas · Fechas de Londres',weekend:'Tarifas de fin de semana: sábados 1× y domingos 2× la tarifa diaria habitual. Indica las fechas y el presupuesto al consultar.',note:'Disponibilidad orientativa. Las fechas se confirman tras acordar el alcance y el presupuesto.',weekdays:['Lun','Mar','Mié','Jue','Vie','Sáb','Dom']}
 };
 export class AvailabilityCalendar {
   constructor(host, data, {days=56,admin=false,onSelect=()=>{},selection=new Set()}={}) {
@@ -152,12 +154,13 @@ async function initPublicAvailability(host){
   const weekend=document.createElement('p');weekend.className='av-note';
   const note=document.createElement('p');note.className='av-note';
   const updated=document.createElement('p');updated.className='av-updated';
-  side.append(instruction,summary,email,clear,weekend,note,updated);layout.append(calendarHost,side);
+  side.append(instruction,summary,email,clear,note,updated);layout.append(calendarHost,side);
   const legend=document.createElement('ul');legend.className='av-legend';legend.setAttribute('aria-label','Availability status');
   const overview=document.createElement('div');overview.className='av-overview';
   overview.openStatuses=new Set();
-  overview.append(document.createElement('h3'),document.createElement('p'),document.createElement('ul'));
+  overview.append(document.createElement('h3'),document.createElement('p'),document.createElement('ul'),weekend);
   overview.hidden=failed||!data.updated_at;
+  if(overview.hidden)side.insertBefore(weekend,note);
   host.append(top,overview,legend,layout);
   const calendar=new AvailabilityCalendar(calendarHost,data,{onSelect:updateCopy});
   const groups=overview.hidden?null:availabilityOverview(data,calendar.today,calendar.last);

@@ -27,3 +27,10 @@ assert.deepEqual(overview.available,{count:4,ranges:[{start:'2026-11-04',end:'20
 assert.equal(overview.booked.count,1);
 assert.equal(overview.enquire.count,1);
 assert.equal(overview.unavailable.count,0);
+
+const weekend=validateAvailability({timezone:'Europe/London',updated_at:'2026-12-12T12:00:00Z',ranges:[{start:'2027-02-06',end:'2027-02-06',status:'booked'},{start:'2027-02-13',end:'2027-02-13',status:'unavailable'}]});
+assert.equal(statusFor(weekend,'2027-02-07'),'available');
+assert.equal(statusFor(weekend,'2027-02-08'),'enquire');
+assert.equal(statusFor(weekend,'2027-02-06'),'booked');
+assert.equal(statusFor(weekend,'2027-02-13'),'unavailable');
+assert.equal(statusFor({...weekend,updated_at:null,ranges:[]},'2027-02-07'),'enquire');
