@@ -501,9 +501,8 @@ html{scroll-padding-top:0!important}
 .project-empty{padding:24px 0}.project-empty[hidden],.show-more-wrap[hidden],.masonry-gallery[hidden],.work-grid[hidden],[data-project-role][hidden]{display:none!important}
 .masonry-gallery-wrap{max-height:none!important;overflow:visible;transition:none}
 .masonry-gallery-wrap:not(.expanded){mask-image:none;-webkit-mask-image:none}
-.projects-ready .masonry-gallery,.projects-ready .work-grid{display:block;position:relative;column-count:auto}
-.projects-ready .masonry-gallery .masonry-item,.projects-ready .work-grid .featured-item{position:absolute;margin:0;min-width:0;border:0}
-.projects-ready .masonry-gallery .masonry-item video,.projects-ready .masonry-gallery .masonry-item img{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto}
+.projects-ready .work-grid{display:block;position:relative}
+.projects-ready .work-grid .featured-item{position:absolute;margin:0;min-width:0;border:0}
 .masonry-item video,.masonry-item img{width:100%;height:auto;aspect-ratio:var(--media-ratio,9 / 16);object-fit:contain}
 .work-grid{gap:20px;overflow:visible;border-radius:0;align-items:start}
 .featured-item{isolation:isolate;transition:border-color .3s}
@@ -538,13 +537,25 @@ html{scroll-padding-top:0!important}
 .show-more-btn:not(.open) .show-more-arrow{font-size:18px;line-height:1}
 @media(max-width:700px){.project-filter-bar{margin:-2px 0 26px;gap:12px}.project-filter{gap:10px}.project-count{font-size:10px}.work-grid{gap:16px}}
 
-.av-overview{border:1px solid var(--border);padding:16px 20px;margin-bottom:24px}
-.av-overview h3{font:500 21px/1.3 var(--font-serif);margin:0 0 6px}
-.av-overview p,.av-overview ul{font-size:13px;line-height:1.6}
-.av-overview ul{list-style:none;padding:0;margin:12px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,156px),1fr));gap:8px 16px}
-.av-overview-item{color:var(--status);min-width:0}
+.masonry-gallery{--social-columns:3;display:grid;grid-template-columns:repeat(var(--social-columns),minmax(0,1fr));gap:20px;column-count:auto}
+.masonry-gallery .masonry-item{margin:0;display:flex;flex-direction:column;text-decoration:none}
+.masonry-gallery .masonry-item video,.masonry-gallery .masonry-item img{width:100%;aspect-ratio:4 / 3;object-fit:contain;background:#0a0a09}
+.masonry-gallery .masonry-overlay{display:none}
+.masonry-gallery .masonry-caption{position:static;flex:1;background:none;padding:14px 16px 16px!important}
+@media(max-width:1000px){.masonry-gallery{--social-columns:2}}
+@media(max-width:600px){.masonry-gallery{--social-columns:1;gap:12px}}
+.av-overview{border:1px solid var(--border);padding:clamp(16px,3vw,28px);margin-bottom:24px}
+.av-overview h3{font:500 23px/1.3 var(--font-serif);margin:0 0 8px}
+.av-overview p{font-size:14px;line-height:1.6}
+.av-overview-statuses{list-style:none;padding:0;margin:18px 0}
+.av-overview-item{font-size:14px;color:var(--status);border-top:1px solid var(--border)}
+.av-overview-item:last-child{border-bottom:1px solid var(--border)}
+.av-overview-item summary,.av-overview-item>span{display:list-item;padding:11px 0}
+.av-overview-item>span{display:block}
 .av-overview-item summary{cursor:pointer}
-.av-overview-item p{color:var(--muted);margin-top:4px}
+.av-overview-dates{list-style:none;padding:0 0 14px;margin:0;display:flex;flex-wrap:wrap;gap:8px}
+.av-overview-dates li{border:1px solid var(--border);border-radius:4px;padding:5px 9px;color:var(--text);line-height:1.4}
+.av-overview .av-note{margin:16px 0 0!important;max-width:none;font-size:13px!important}
 </style>
 
   <script type="application/ld+json">
@@ -564,8 +575,8 @@ html{scroll-padding-top:0!important}
   </script>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/availability.css?v=20261101-mobile">
-  <script type="module" src="/assets/availability.js?v=20261212-saturday-rate"></script>
-<script type="module" src="/assets/projects.js?v=9"></script>
+  <script type="module" src="/assets/availability.js?v=20261212-date-layout"></script>
+<script type="module" src="/assets/projects.js?v=10"></script>
 </head>
 <body>
 

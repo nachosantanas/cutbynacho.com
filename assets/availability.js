@@ -69,10 +69,11 @@ function renderAvailabilityOverview(root,groups,lang,copy){
     const group=groups[status],item=document.createElement('li');
     item.className='av-overview-item av-'+status;
     const text=copy[status]+' · '+group.count+(es?(group.count===1?' día':' días'):(group.count===1?' day':' days'));
-    if(status==='enquire'||!group.count){item.textContent=text;}
+    if(status==='enquire'||!group.count){const name=document.createElement('span');name.textContent=text;item.append(name);}
     else{
-      const detail=document.createElement('details'),summary=document.createElement('summary'),dates=document.createElement('p');
-      detail.open=root.openStatuses.has(status);summary.textContent=text;dates.textContent=group.ranges.map(label).join(' · ');
+      const detail=document.createElement('details'),summary=document.createElement('summary'),dates=document.createElement('ul');
+      detail.open=root.openStatuses.has(status);summary.textContent=text;dates.className='av-overview-dates';
+      for(const range of group.ranges){const date=document.createElement('li');date.textContent=label(range);dates.append(date);}
       detail.addEventListener('toggle',()=>detail.open?root.openStatuses.add(status):root.openStatuses.delete(status));
       detail.append(summary,dates);item.append(detail);
     }
@@ -158,7 +159,8 @@ async function initPublicAvailability(host){
   const legend=document.createElement('ul');legend.className='av-legend';legend.setAttribute('aria-label','Availability status');
   const overview=document.createElement('div');overview.className='av-overview';
   overview.openStatuses=new Set();
-  overview.append(document.createElement('h3'),document.createElement('p'),document.createElement('ul'),weekend);
+  const statuses=document.createElement('ul');statuses.className='av-overview-statuses';
+  overview.append(document.createElement('h3'),document.createElement('p'),statuses,weekend);
   overview.hidden=failed||!data.updated_at;
   if(overview.hidden)side.insertBefore(weekend,note);
   host.append(top,overview,legend,layout);

@@ -2,31 +2,6 @@ export function visibleProjects(projects, role, limit = Infinity) {
   return projects.filter(project => role === 'all' || project.role === role).slice(0, limit);
 }
 
-// Balance every row, including the last, without changing project order.
-export function justifiedRows(ratios, width, gap = 20, target = 300, minWidth = 150) {
-  const costs = Array(ratios.length + 1).fill(Infinity), ends = [];
-  costs[ratios.length] = 0;
-  for (let start = ratios.length - 1; start >= 0; start--) {
-    let sum = 0;
-    for (let end = start; end < Math.min(ratios.length, start + 8); end++) {
-      sum += ratios[end];
-      const height = (width - gap * (end - start)) / sum;
-      if (height <= 0) break;
-      if (end > start && Math.min(...ratios.slice(start, end + 1)) * height < minWidth) continue;
-      const cost = (height - target) ** 2 + costs[end + 1];
-      if (cost < costs[start]) { costs[start] = cost; ends[start] = end + 1; }
-    }
-  }
-  const rows = [];
-  for (let start = 0; start < ratios.length;) {
-    const end = ends[start];
-    const height = (width - gap * (end - start - 1)) / ratios.slice(start, end).reduce((a,b) => a+b, 0);
-    rows.push({start, end, height});
-    start = end;
-  }
-  return rows;
-}
-
 export function commercialRows(count, width, gap, columns) {
   const rows = [];
   const height = (width - gap * (columns - 1)) / columns / (16 / 9);
@@ -45,39 +20,31 @@ function initProjects() {
   });
   document.documentElement.classList.add('projects-ready');
   const spanish = () => document.documentElement.lang === 'es';
-  function ratio(project) {
-    if (project.card.classList.contains('featured-item')) return 16 / 9;
-    const media = project.card.querySelector('video,img');
-    const raw = media.style.getPropertyValue('--media-ratio').split('/').map(Number);
-    return raw.length === 2 && raw[0] > 0 && raw[1] > 0 ? raw[0] / raw[1] : 9 / 16;
-  }
   function render() {
     for (const state of sections) {
       const matching = visibleProjects(state.projects, state.role);
       state.gallery.hidden = !matching.length;
-      const width = Math.max(1, state.gallery.getBoundingClientRect().width);
-      const gap = innerWidth <= 600 ? 12 : 20;
-      const ratios = matching.map(ratio);
-      const rows = state.id === 'commercial'
-        ? commercialRows(matching.length, width, gap, innerWidth <= 600 ? 1 : innerWidth < 768 ? 2 : 3)
-        : innerWidth <= 600
-        ? ratios.map((r,i) => ({start:i,end:i+1,height:width/r}))
-        : justifiedRows(ratios, width, gap, innerWidth <= 1000 ? 260 : 300);
-      const limit = rows[Math.min(state.id === 'work' ? 3 : 2, rows.length) - 1]?.end || 0;
-      let top = 0;
-      for (const row of rows) {
-        if (!state.expanded && row.start >= limit) break;
-        let left = 0;
-        for (let i = row.start; i < row.end; i++) {
-          const card = matching[i].card;
-          // Explicit row positions avoid Safari flex wrapping fractional widths.
-          const cardWidth = state.id !== 'commercial' && i === row.end - 1 ? width - left : ratios[i] * row.height;
-          Object.assign(card.style, {left:`${left}px`,top:`${top}px`,width:`${cardWidth}px`,height:`${row.height}px`});
-          left += cardWidth + gap;
+      let limit;
+      if (state.id === 'work') {
+        const columns = Number(getComputedStyle(state.gallery).getPropertyValue('--social-columns'));
+        limit = columns * 3;
+      } else {
+        const width = Math.max(1, state.gallery.getBoundingClientRect().width);
+        const gap = innerWidth <= 600 ? 12 : 20;
+        const rows = commercialRows(matching.length, width, gap, innerWidth <= 600 ? 1 : innerWidth < 768 ? 2 : 3);
+        limit = rows[Math.min(2, rows.length) - 1]?.end || 0;
+        let top = 0;
+        for (const row of rows) {
+          if (!state.expanded && row.start >= limit) break;
+          const cardWidth = (16 / 9) * row.height;
+          for (let i = row.start; i < row.end; i++) {
+            const left = (i - row.start) * (cardWidth + gap);
+            Object.assign(matching[i].card.style, {left:`${left}px`,top:`${top}px`,width:`${cardWidth}px`,height:`${row.height}px`});
+          }
+          top += row.height + gap;
         }
-        top += row.height + gap;
+        state.gallery.style.height = `${Math.max(0, top - gap)}px`;
       }
-      state.gallery.style.height = `${Math.max(0, top - gap)}px`;
       const visible = new Set(matching.slice(0, state.expanded ? Infinity : limit));
       for (const project of state.projects) {
         project.card.hidden = !visible.has(project);
@@ -109,17 +76,6 @@ function initProjects() {
     if (!state.expanded) state.button.closest('.show-more-wrap').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',block:'end'});
   });
 
-  const cards = sections[0].projects.map(project => project.card);
-  cards.forEach(card => {
-    const media = card.querySelector('video,img');
-    function updateRatio() {
-      const width = media.videoWidth || media.naturalWidth, height = media.videoHeight || media.naturalHeight;
-      if (width && height) { media.style.setProperty('--media-ratio', `${width} / ${height}`); render(); }
-    }
-    media.addEventListener('loadedmetadata', updateRatio);
-    media.addEventListener('load', updateRatio);
-    updateRatio();
-  });
   window.addEventListener('resize', render, {passive:true});
   new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   render();
