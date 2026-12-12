@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 // The module's public-page initializer has no host in this Node check.
 globalThis.document={querySelectorAll:()=>[]};
-const {validDate,addDays,validateAvailability,statusFor,datesBetween}=await import('../assets/availability.js');
+const {validDate,addDays,validateAvailability,statusFor,datesBetween,availabilityOverview}=await import('../assets/availability.js');
 assert.equal(validDate('2028-02-29'),true);
 assert.equal(validDate('2026-02-29'),false);
 assert.equal(addDays('2026-10-24',2),'2026-10-26'); // UK daylight-saving transition.
@@ -21,3 +21,9 @@ console.log('Passed: date validity, DST/year boundaries, overrides and safe unkn
 const holiday=validateAvailability({timezone:'Europe/London',updated_at:'2026-11-01T12:00:00Z',ranges:[{start:'2026-11-12',end:'2026-11-15',status:'unavailable'}]});
 assert.equal(statusFor(holiday,'2026-11-13'),'unavailable');
 assert.equal(statusFor(holiday,'2026-11-16'),'enquire');
+
+const overview=availabilityOverview(data,'2026-11-04','2026-11-11');
+assert.deepEqual(overview.available,{count:4,ranges:[{start:'2026-11-04',end:'2026-11-04'},{start:'2026-11-08',end:'2026-11-10'}]});
+assert.equal(overview.booked.count,1);
+assert.equal(overview.enquire.count,1);
+assert.equal(overview.unavailable.count,0);

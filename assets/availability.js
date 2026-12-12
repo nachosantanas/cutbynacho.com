@@ -40,6 +40,43 @@ export function datesBetween(start, end) {
   for(let date=start;date<=end;date=addDays(date,1)) dates.push(date);
   return dates;
 }
+export function availabilityOverview(data,start,end){
+  const groups=Object.fromEntries(STATUSES.map(status=>[status,{count:0,ranges:[]}]));
+  for(const date of datesBetween(start,end)){
+    const group=groups[statusFor(data,date)],last=group.ranges.at(-1);
+    group.count++;
+    if(last&&addDays(last.end,1)===date)last.end=date;
+    else group.ranges.push({start:date,end:date});
+  }
+  return groups;
+}
+function renderAvailabilityOverview(root,groups,lang,copy){
+  const es=lang==='es';
+  const heading=root.querySelector('h3');
+  heading.textContent=es?'Disponibilidad de un vistazo':'Availability at a glance';
+  const next=root.querySelector('p');
+  const available=groups.available.ranges[0];
+  const formatter=new Intl.DateTimeFormat(es?'es-ES':'en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
+  const label=({start,end})=>start===end?formatter.format(dateValue(start)):formatter.formatRange(dateValue(start),dateValue(end));
+  next.textContent=available
+    ?(es?'Próximas fechas disponibles: ':'Next available dates: ')+label(available)
+    :(es?'No hay fechas marcadas como disponibles. Puedes consultar las fechas sin confirmar.':'No dates are marked available. You can still ask about dates marked Enquire.');
+  const list=root.querySelector('ul');
+  list.replaceChildren();
+  for(const status of STATUSES){
+    const group=groups[status],item=document.createElement('li');
+    item.className='av-overview-item av-'+status;
+    const text=copy[status]+' · '+group.count+(es?(group.count===1?' día':' días'):(group.count===1?' day':' days'));
+    if(status==='enquire'||!group.count){item.textContent=text;}
+    else{
+      const detail=document.createElement('details'),summary=document.createElement('summary'),dates=document.createElement('p');
+      detail.open=root.openStatuses.has(status);summary.textContent=text;dates.textContent=group.ranges.map(label).join(' · ');
+      detail.addEventListener('toggle',()=>detail.open?root.openStatuses.add(status):root.openStatuses.delete(status));
+      detail.append(summary,dates);item.append(detail);
+    }
+    list.append(item);
+  }
+}
 const COPY = {
   en:{available:'Available',pencilled:'Pencilled',booked:'Booked',unavailable:'Unavailable',enquire:'Enquire',short:{available:'Free',pencilled:'Pencil',booked:'Booked',unavailable:'Unavailable',enquire:'Ask'},previous:'Previous month',next:'Next month',select:'Select dates to include in your enquiry.',selected:'Selected dates',clear:'Clear selection',email:'Enquire about these dates ↗',empty:'Select one or more dates',updated:'Last updated',unpublished:'Availability has not yet been published. Please enquire about your dates.',failed:'Availability could not be loaded. Please email to confirm your dates.',period:'Next 8 weeks · London dates',note:'Availability is indicative. Dates are confirmed after discussing scope and budget.',weekdays:['Mon','Tue','Wed','Thu','Fri','Sat','Sun']},
   es:{available:'Disponible',pencilled:'En opción',booked:'Reservado',unavailable:'No disponible',enquire:'Consultar',short:{available:'Libre',pencilled:'Opción',booked:'Ocup.',unavailable:'No disp.',enquire:'Pedir'},previous:'Mes anterior',next:'Mes siguiente',select:'Selecciona las fechas que quieres incluir en tu consulta.',selected:'Fechas seleccionadas',clear:'Borrar selección',email:'Consultar estas fechas ↗',empty:'Selecciona una o varias fechas',updated:'Última actualización',unpublished:'La disponibilidad aún no está publicada. Consulta tus fechas.',failed:'No se pudo cargar la disponibilidad. Confirma tus fechas por email.',period:'Próximas 8 semanas · Fechas de Londres',note:'Disponibilidad orientativa. Las fechas se confirman tras acordar el alcance y el presupuesto.',weekdays:['Lun','Mar','Mié','Jue','Vie','Sáb','Dom']}
@@ -116,11 +153,18 @@ async function initPublicAvailability(host){
   const updated=document.createElement('p');updated.className='av-updated';
   side.append(instruction,summary,email,clear,note,updated);layout.append(calendarHost,side);
   const legend=document.createElement('ul');legend.className='av-legend';legend.setAttribute('aria-label','Availability status');
-  host.append(top,legend,layout);
+  const overview=document.createElement('div');overview.className='av-overview';
+  overview.openStatuses=new Set();
+  overview.append(document.createElement('h3'),document.createElement('p'),document.createElement('ul'));
+  overview.hidden=failed||!data.updated_at;
+  host.append(top,overview,legend,layout);
   const calendar=new AvailabilityCalendar(calendarHost,data,{onSelect:updateCopy});
+  const groups=overview.hidden?null:availabilityOverview(data,calendar.today,calendar.last);
+  let summaryLanguage;
   clear.addEventListener('click',()=>{calendar.setSelection([]);updateCopy();});
   function updateCopy(){
     const lang=calendar.lang,text=calendar.copy,dates=[...calendar.selected].sort();
+    if(groups&&summaryLanguage!==lang){renderAvailabilityOverview(overview,groups,lang,text);summaryLanguage=lang;}
     heading.textContent=lang==='es'?'Disponibilidad':'Availability';meta.textContent=text.period;instruction.textContent=text.select;note.textContent=text.note;
     legend.replaceChildren();STATUSES.forEach(status=>{const li=document.createElement('li');li.className=`av-key av-${status}`;li.textContent=text[status];legend.append(li);});
     summary.textContent=dates.length?`${text.selected}: ${dates.map(d=>formatDate(d,lang)).join(' · ')}`:text.empty;

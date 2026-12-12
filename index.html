@@ -537,6 +537,14 @@ html{scroll-padding-top:0!important}
 .show-more-btn:not(.open):hover,.show-more-btn:not(.open):focus-visible{background:rgba(209,255,101,.18);border-color:var(--accent)}
 .show-more-btn:not(.open) .show-more-arrow{font-size:18px;line-height:1}
 @media(max-width:700px){.project-filter-bar{margin:-2px 0 26px;gap:12px}.project-filter{gap:10px}.project-count{font-size:10px}.work-grid{gap:16px}}
+
+.av-overview{border:1px solid var(--border);padding:16px 20px;margin-bottom:24px}
+.av-overview h3{font:500 21px/1.3 var(--font-serif);margin:0 0 6px}
+.av-overview p,.av-overview ul{font-size:13px;line-height:1.6}
+.av-overview ul{list-style:none;padding:0;margin:12px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,156px),1fr));gap:8px 16px}
+.av-overview-item{color:var(--status);min-width:0}
+.av-overview-item summary{cursor:pointer}
+.av-overview-item p{color:var(--muted);margin-top:4px}
 </style>
 
   <script type="application/ld+json">
@@ -556,7 +564,7 @@ html{scroll-padding-top:0!important}
   </script>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/availability.css?v=20261101-mobile">
-  <script type="module" src="/assets/availability.js"></script>
+  <script type="module" src="/assets/availability.js?v=20261212-summary"></script>
 <script type="module" src="/assets/projects.js?v=9"></script>
 </head>
 <body>
