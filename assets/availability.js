@@ -78,8 +78,8 @@ function renderAvailabilityOverview(root,groups,lang,copy){
   }
 }
 const COPY = {
-  en:{available:'Available',pencilled:'Pencilled',booked:'Booked',unavailable:'Unavailable',enquire:'Enquire',short:{available:'Free',pencilled:'Pencil',booked:'Booked',unavailable:'Unavailable',enquire:'Ask'},previous:'Previous month',next:'Next month',select:'Select dates to include in your enquiry.',selected:'Selected dates',clear:'Clear selection',email:'Enquire about these dates ↗',empty:'Select one or more dates',updated:'Last updated',unpublished:'Availability has not yet been published. Please enquire about your dates.',failed:'Availability could not be loaded. Please email to confirm your dates.',period:'Next 8 weeks · London dates',note:'Availability is indicative. Dates are confirmed after discussing scope and budget.',weekdays:['Mon','Tue','Wed','Thu','Fri','Sat','Sun']},
-  es:{available:'Disponible',pencilled:'En opción',booked:'Reservado',unavailable:'No disponible',enquire:'Consultar',short:{available:'Libre',pencilled:'Opción',booked:'Ocup.',unavailable:'No disp.',enquire:'Pedir'},previous:'Mes anterior',next:'Mes siguiente',select:'Selecciona las fechas que quieres incluir en tu consulta.',selected:'Fechas seleccionadas',clear:'Borrar selección',email:'Consultar estas fechas ↗',empty:'Selecciona una o varias fechas',updated:'Última actualización',unpublished:'La disponibilidad aún no está publicada. Consulta tus fechas.',failed:'No se pudo cargar la disponibilidad. Confirma tus fechas por email.',period:'Próximas 8 semanas · Fechas de Londres',note:'Disponibilidad orientativa. Las fechas se confirman tras acordar el alcance y el presupuesto.',weekdays:['Lun','Mar','Mié','Jue','Vie','Sáb','Dom']}
+  en:{available:'Available',pencilled:'Pencilled',booked:'Booked',unavailable:'Unavailable',enquire:'Enquire',short:{available:'Free',pencilled:'Pencil',booked:'Booked',unavailable:'Unavailable',enquire:'Ask'},previous:'Previous month',next:'Next month',select:'Select dates to include in your enquiry.',selected:'Selected dates',clear:'Clear selection',email:'Enquire about these dates ↗',empty:'Select one or more dates',updated:'Last updated',unpublished:'Availability has not yet been published. Please enquire about your dates.',failed:'Availability could not be loaded. Please email to confirm your dates.',period:'Next 8 weeks · London dates',weekend:'Weekend rates: Saturdays 1.5× and Sundays 2× the standard day rate. Include your dates and budget when you enquire.',note:'Availability is indicative. Dates are confirmed after discussing scope and budget.',weekdays:['Mon','Tue','Wed','Thu','Fri','Sat','Sun']},
+  es:{available:'Disponible',pencilled:'En opción',booked:'Reservado',unavailable:'No disponible',enquire:'Consultar',short:{available:'Libre',pencilled:'Opción',booked:'Ocup.',unavailable:'No disp.',enquire:'Pedir'},previous:'Mes anterior',next:'Mes siguiente',select:'Selecciona las fechas que quieres incluir en tu consulta.',selected:'Fechas seleccionadas',clear:'Borrar selección',email:'Consultar estas fechas ↗',empty:'Selecciona una o varias fechas',updated:'Última actualización',unpublished:'La disponibilidad aún no está publicada. Consulta tus fechas.',failed:'No se pudo cargar la disponibilidad. Confirma tus fechas por email.',period:'Próximas 8 semanas · Fechas de Londres',weekend:'Tarifas de fin de semana: sábados 1,5× y domingos 2× la tarifa diaria habitual. Indica las fechas y el presupuesto al consultar.',note:'Disponibilidad orientativa. Las fechas se confirman tras acordar el alcance y el presupuesto.',weekdays:['Lun','Mar','Mié','Jue','Vie','Sáb','Dom']}
 };
 export class AvailabilityCalendar {
   constructor(host, data, {days=56,admin=false,onSelect=()=>{},selection=new Set()}={}) {
@@ -149,9 +149,10 @@ async function initPublicAvailability(host){
   const summary=document.createElement('p');summary.className='av-selection';summary.setAttribute('aria-live','polite');
   const email=document.createElement('a');email.className='av-email';
   const clear=document.createElement('button');clear.type='button';clear.className='av-clear';
+  const weekend=document.createElement('p');weekend.className='av-note';
   const note=document.createElement('p');note.className='av-note';
   const updated=document.createElement('p');updated.className='av-updated';
-  side.append(instruction,summary,email,clear,note,updated);layout.append(calendarHost,side);
+  side.append(instruction,summary,email,clear,weekend,note,updated);layout.append(calendarHost,side);
   const legend=document.createElement('ul');legend.className='av-legend';legend.setAttribute('aria-label','Availability status');
   const overview=document.createElement('div');overview.className='av-overview';
   overview.openStatuses=new Set();
@@ -165,7 +166,7 @@ async function initPublicAvailability(host){
   function updateCopy(){
     const lang=calendar.lang,text=calendar.copy,dates=[...calendar.selected].sort();
     if(groups&&summaryLanguage!==lang){renderAvailabilityOverview(overview,groups,lang,text);summaryLanguage=lang;}
-    heading.textContent=lang==='es'?'Disponibilidad':'Availability';meta.textContent=text.period;instruction.textContent=text.select;note.textContent=text.note;
+    heading.textContent=lang==='es'?'Disponibilidad':'Availability';meta.textContent=text.period;instruction.textContent=text.select;weekend.textContent=text.weekend;note.textContent=text.note;
     legend.replaceChildren();STATUSES.forEach(status=>{const li=document.createElement('li');li.className=`av-key av-${status}`;li.textContent=text[status];legend.append(li);});
     summary.textContent=dates.length?`${text.selected}: ${dates.map(d=>formatDate(d,lang)).join(' · ')}`:text.empty;
     email.textContent=text.email;email.setAttribute('aria-disabled',String(!dates.length));email.tabIndex=dates.length?0:-1;
