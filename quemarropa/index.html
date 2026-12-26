@@ -19,7 +19,11 @@
     header { min-height: 5rem; border-bottom: 1px solid #444; padding: 1rem 0 }
     a { color: inherit; text-decoration: none }
     header a { font-size: 1.3rem; font-weight: 700; letter-spacing: -.05em; padding: .5rem 0 }
-    a:focus-visible { outline: 3px solid #d1ff65; outline-offset: 5px }
+    #languages { margin-left: auto; border: 1px solid #444 }
+    button { min-width: 44px; min-height: 44px; background: transparent; color: inherit; border: none; font: bold .85rem monospace; cursor: pointer }
+    button[aria-pressed="true"] { color: #d1ff65; text-decoration: underline; text-underline-offset: .3em }
+    button:hover { color: #d1ff65 }
+    button:focus-visible, a:focus-visible { outline: 3px solid #d1ff65; outline-offset: 5px }
     header a:hover { color: #d1ff65 }
     main { min-height: calc(100svh - 5rem); display: grid; align-content: center; padding: 4rem 0 }
     p { margin: 0 }
@@ -45,18 +49,24 @@
   </style>
 </head>
 <body>
-  <header><a href="/">Nacho Santana</a></header>
+  <header>
+    <a href="/">Nacho Santana</a>
+    <div id="languages" role="group" aria-label="Idioma" hidden>
+      <button lang="en" aria-label="English">EN</button>
+      <button lang="es" aria-label="Español">ES</button>
+    </div>
+  </header>
   <main>
-    <p class="status">Tráiler disponible</p>
-    <h1>A QUEMARROPA</h1>
+    <p class="status" data-en="Trailer available">Tráiler disponible</p>
+    <h1 lang="es">A QUEMARROPA</h1>
     <div class="details">
       <div>
-        <p class="tagline">Historias en primera persona.</p>
-        <p class="description">Entrevistas y retratos sobre la condición humana, de Nacho Santana.</p>
+        <p class="tagline" data-en="First-person stories.">Historias en primera persona.</p>
+        <p class="description" data-en="Nacho Santana explores the human condition through interviews and portraits.">Entrevistas y retratos sobre la condición humana, de Nacho Santana.</p>
       </div>
       <div class="actions">
-        <a href="https://www.youtube.com/@proyectoquemarropa">Ver el canal</a>
-        <a href="mailto:contactoquemarropa@gmail.com">Cuéntanos tu historia</a>
+        <a href="https://www.youtube.com/@proyectoquemarropa" data-en="Watch on YouTube">Ver el canal</a>
+        <a href="mailto:contactoquemarropa@gmail.com" data-en="Tell us your story">Cuéntanos tu historia</a>
       </div>
     </div>
     <nav aria-label="Pódcast y redes sociales">
@@ -66,5 +76,40 @@
       <a href="https://www.tiktok.com/@proyectoquemarroca?lang=en">TikTok</a>
     </nav>
   </main>
+  <script>
+    const languages = document.querySelector('#languages');
+    const copy = document.querySelectorAll('[data-en]');
+    for (const item of copy) item.dataset.es = item.textContent;
+
+    function displayLanguage(lang) {
+      document.documentElement.lang = lang;
+      for (const item of copy) item.textContent = item.dataset[lang];
+      for (const button of languages.querySelectorAll('button')) {
+        button.setAttribute('aria-pressed', String(button.lang === lang));
+      }
+      languages.setAttribute('aria-label', lang === 'es' ? 'Idioma' : 'Language');
+      document.querySelector('nav').setAttribute('aria-label',
+        lang === 'es' ? 'Pódcast y redes sociales' : 'Podcast and social media');
+      document.title = 'A quemarropa · ' + document.querySelector('.status').textContent + ' — Nacho Santana';
+      document.querySelector('meta[name="description"]').content =
+        document.querySelector('.description').textContent + ' ' + document.querySelector('.tagline').textContent;
+    }
+
+    function syncLanguage() {
+      let lang;
+      try { lang = localStorage.getItem('site-lang'); } catch {}
+      if (lang !== 'en' && lang !== 'es') lang = navigator.language.startsWith('es') ? 'es' : 'en';
+      displayLanguage(lang);
+    }
+    for (const button of languages.querySelectorAll('button')) {
+      button.addEventListener('click', () => {
+        displayLanguage(button.lang);
+        try { localStorage.setItem('site-lang', button.lang); } catch {}
+      });
+    }
+    syncLanguage();
+    languages.hidden = false;
+    window.addEventListener('pageshow', event => { if (event.persisted) syncLanguage(); });
+  </script>
 </body>
 </html>
