@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>A quemarropa · Próximamente — Nacho Santana</title>
+  <title>A quemarropa · Tráiler disponible — Nacho Santana</title>
   <meta name="description" content="Entrevistas y retratos sobre la condición humana, de Nacho Santana. Historias en primera persona.">
   <link rel="icon" href="/quemarropa/aq-32.png" sizes="32x32" type="image/png">
   <link rel="icon" href="/quemarropa/aq.svg" sizes="any" type="image/svg+xml">
@@ -33,7 +33,11 @@
     .actions a { padding: .9rem 1.25rem; border: 1px solid; font-weight: 600; text-align: center }
     .actions a:first-child { background: #f5f1e7; color: black; border-color: #f5f1e7 }
     .actions a:hover { background: #d1ff65; color: black; border-color: #d1ff65 }
+    nav { display: flex; flex-wrap: wrap; gap: .25rem 1.6rem; margin-top: 2rem }
+    nav a { padding: .8rem 0; text-decoration: underline; text-underline-offset: .3em }
+    nav a:hover { color: #d1ff65 }
     @media (max-width: 34rem) {
+      nav { display: grid; grid-template-columns: repeat(2, 1fr); column-gap: .5rem }
       .actions, .actions a { width: 100% }
       main { padding: 2.5rem 0 }
       h1 { margin-block: .6em }
@@ -43,7 +47,7 @@
 <body>
   <header><a href="/">Nacho Santana</a></header>
   <main>
-    <p class="status">Próximamente</p>
+    <p class="status">Tráiler disponible</p>
     <h1>A QUEMARROPA</h1>
     <div class="details">
       <div>
@@ -55,6 +59,12 @@
         <a href="mailto:contactoquemarropa@gmail.com">Cuéntanos tu historia</a>
       </div>
     </div>
+    <nav aria-label="Pódcast y redes sociales">
+      <a href="https://open.spotify.com/show/0sdhacsN8qkKIOCV6OUNkE">Spotify</a>
+      <a href="https://podcasts.apple.com/us/podcast/a-quemarropa/id6852437411">Apple Podcasts</a>
+      <a href="https://www.instagram.com/proyectoquemarropa/">Instagram</a>
+      <a href="https://www.tiktok.com/@proyectoquemarroca?lang=en">TikTok</a>
+    </nav>
   </main>
 </body>
 </html>
