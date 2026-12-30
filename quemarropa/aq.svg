@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
-  <title>A quemarropa</title>
-  <rect width="800" height="800" rx="150" fill="#0b0a09"/>
-  <g fill="#f8e9ce" fill-rule="evenodd">
-    <path d="M66 725 178 63H324L420 725H298L279 581H203L183 725ZM214 470H271L245 251Z"/>
-    <path d="M412 190Q412 56 564 56T716 190V544Q716 620 664 653L730 744H587L543 690Q412 684 412 544ZM533 190V554Q533 586 564 586T595 554V190Q595 158 564 158T533 190Z"/>
-  </g>
-</svg>

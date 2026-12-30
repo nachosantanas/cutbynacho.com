@@ -2,7 +2,7 @@
 
 ## Client Portal domain (2026-12-05)
 
-- `tracker.cutbynacho.com` serves Film Progress with active HTTPS. The privacy-page portal link uses the custom domain. A quemarropa replaces the portal in main navigation. Supabase default and exact allowed callback are `https://tracker.cutbynacho.com/client-portal`; the existing platform callback is retained for compatibility. No client assignments or project passwords changed.
+- `tracker.cutbynacho.com` serves Film Progress with active HTTPS. The privacy-page portal link uses the custom domain. Supabase default and exact allowed callback are `https://tracker.cutbynacho.com/client-portal`; the existing platform callback is retained for compatibility. No client assignments or project passwords changed.
 - Domain and portal HTML checks passed; full Google account sign-in was not performed for this domain change.
 
 ## Verified baseline
